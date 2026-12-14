@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор стоимости — Фотостудия «Новый ракурс»</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 50px 20px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      background-image: url('https://avatars.mds.yandex.net/i?id=9d841e338140fe1930decc63f88ee13f_l-2411671-images-thumbs&n=13');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      background-color: #e8f0fe;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      box-sizing: border-box;
+      color: #1a1a1a;
+    }
+
+    .card {
+      background-color: #ffffff;
+      max-width: 900px;
+      width: 100%;
+      padding: 40px 50px;
+      border-radius: 65px;
+      box-shadow: 0 8px 35px rgba(0, 0, 0, 0.25);
+      border: 3px solid #4a90e2;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 30px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #555555;
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+
+    .section {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 2px solid #e8f0fe;
+    }
+
+    .section-title {
+      font-size: 21px;
+      font-weight: 600;
+      font-style: italic;
+      margin: 0 0 16px 0;
+      color: #1a1a1a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 650px) {
+      .card {
+        padding: 30px 22px;
+        border-radius: 35px;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #333333;
+      font-size: 15px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #d0e2fb;
+      border-radius: 14px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: 15px;
+      color: #1a1a1a;
+      background-color: #f9fbff;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: #4a90e2;
+      background-color: #ffffff;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .radio-pill {
+      flex: 1;
+      min-width: 140px;
+      position: relative;
+    }
+
+    .radio-pill input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .radio-pill span {
+      display: block;
+      text-align: center;
+      padding: 12px 14px;
+      border: 2px solid #d0e2fb;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      background-color: #f9fbff;
+      transition: all 0.2s;
+    }
+
+    .radio-pill input:checked + span {
+      background-color: #4a90e2;
+      color: #ffffff;
+      border-color: #4a90e2;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border: 1px solid #e6eefc;
+      border-radius: 16px;
+      background-color: #fafcff;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .option-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+      cursor: pointer;
+    }
+
+    .option-info input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: #4a90e2;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+
+    .option-title {
+      font-weight: 500;
+      font-size: 15px;
+      color: #1a1a1a;
+    }
+
+    .option-desc {
+      font-size: 13px;
+      color: #666666;
+      margin-top: 2px;
+    }
+
+    .option-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option-control input[type="number"] {
+      width: 75px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .result-box {
+      margin-top: 30px;
+      padding: 25px 28px;
+      background-color: #f2f7ff;
+      border: 2px solid #4a90e2;
+      border-radius: 26px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #d0e2fb;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .result-label {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .result-total {
+      font-size: 28px;
+      font-weight: 700;
+      color: #4a90e2;
+    }
+
+    .breakdown {
+      font-size: 14px;
+      color: #444444;
+      line-height: 1.7;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .discount-text {
+      color: #1e8e3e;
+      font-weight: 600;
+    }
+
+    .surcharge-text {
+      color: #c5221f;
+      font-weight: 500;
+    }
+
+    .button-wrapper {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #e8f0fe;
+    }
+
+    .home-button {
+      display: inline-block;
+      padding: 12px 32px;
+      font-size: 1em;
+      font-weight: 500;
+      color: #4a90e2;
+      background-color: transparent;
+      border: 2px solid #4a90e2;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    }
+
+    .home-button:hover {
+      background-color: #4a90e2;
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Калькулятор услуг</h1>
+    <div class="subtitle">Фотостудия «Новый ракурс» — выберите параметры съемки для расчета стоимости</div>
+
+    <!-- Шаг 1: Выбор зала, дня недели и длительности -->
+    <div class="section" style="border-top: none; margin-top: 0; padding-top: 0;">
+      <h2 class="section-title">1. Аренда зала</h2>
+
+      <div style="margin-bottom: 16px;">
+        <label class="field-label">День недели</label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="dayType" value="weekday" checked onchange="calculate()">
+            <span>Будни (Пн–Чт)</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="dayType" value="weekend" onchange="calculate()">
+            <span>Выходные (Пт–Вс)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="hallSelect">Выберите зал</label>
+          <select id="hallSelect" onchange="calculate()">
+            <option value="cyclorama">Зал «Циклорама» (90 м²)</option>
+            <option value="air">Зал «Воздух» (85 м²)</option>
+            <option value="loft">Зал «Лофт и уют» (75 м²)</option>
+            <option value="all">Аренда всей студии</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="hoursInput">Количество часов (от 1 ч.)</label>
+          <input type="number" id="hoursInput" min="1" max="24" value="2" oninput="calculate()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Шаг 2: Специальные условия -->
+    <div class="section">
+      <h2 class="section-title">2. Особые условия съемки</h2>
+      <div class="option-list">
+        <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="nightCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Аренда после 23:00</div>
+              <div class="option-desc">Ночной выход администратора — фиксированная доплата +1 500 ₽</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="petsCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Съемка с животными</div>
+              <div class="option-desc">Дополнительная уборка после съемки — +500 ₽</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Шаг 3: Дополнительные услуги и оборудование -->
+    <div class="section">
+      <h2 class="section-title">3. Дополнительные услуги и оборудование</h2>
+      <div class="option-list">
+
+        <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="makeupCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Гримерное место (доп. время)</div>
+              <div class="option-desc">За 1 час до съемки — бесплатно, далее — 300 ₽ / час</div>
+            </div>
+          </label>
+          <div class="option-control">
+            <input type="number" id="makeupHours" min="1" max="12" value="1" oninput="calculate()">
+            <span>ч.</span>
+          </div>
+        </div>
+
+                <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="paintCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Покраска циклорамы</div>
+              <div class="option-desc">Обновление покрытия под вашу съемку — 1 500 ₽</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="lightCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Дополнительный постоянный свет (Aputure / Nanlite)</div>
+              <div class="option-desc">Комплект с насадками — 500 ₽ / час</div>
+            </div>
+          </label>
+          <div class="option-control">
+            <input type="number" id="lightHours" min="1" max="24" value="1" oninput="calculate()">
+            <span>ч.</span>
+          </div>
+        </div>
+
+        <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="smokeCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Дым-машина / генератор тумана</div>
+              <div class="option-desc">На всё время съемки — 700 ₽</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="photographerCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Услуги штатного фотографа</div>
+              <div class="option-desc">От 4 500 ₽ / час</div>
+            </div>
+          </label>
+          <div class="option-control">
+            <input type="number" id="photographerHours" min="1" max="24" value="1" oninput="calculate()">
+            <span>ч.</span>
+          </div>
+        </div>
+
+        <div class="option-item">
+          <label class="option-info">
+            <input type="checkbox" id="steamerCheck" onchange="calculate()">
+            <div>
+              <div class="option-title">Отпариватель и рейл для одежды</div>
+              <div class="option-desc">Предоставляется бесплатно по запросу</div>
+            </div>
+          </label>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Блок вывода итоговой суммы -->
+    <div class="result-box">
+      <div class="result-header">
+        <div class="result-label">Итого к оплате:</div>
+        <div class="result-total" id="totalPrice">4 000 ₽</div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <!-- Кнопка возврата на главную -->
+    <div class="button-wrapper">
+      <a href="https://new-angle.hixo.dev/" class="home-button">На главную</a>
+    </div>
+  </div>
+
+  <script>
+    const rates = {
+      cyclorama: { name: 'Зал «Циклорама»', weekday: 2000, weekend: 2300 },
+      air:       { name: 'Зал «Воздух»',    weekday: 1800, weekend: 2100 },
+      loft:      { name: 'Зал «Лофт и уют»',weekday: 1800, weekend: 2100 },
+      all:       { name: 'Вся студия',      weekday: 5000, weekend: 5800 }
+    };
+
+    function formatRub(num) {
+      return num.toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function calculate() {
+      const dayType = document.querySelector('input[name="dayType"]:checked').value;
+      const hallKey = document.getElementById('hallSelect').value;
+      let hours = parseInt(document.getElementById('hoursInput').value, 10);
+      if (isNaN(hours) || hours < 1) hours = 1;
+
+      const hall = rates[hallKey];
+      const hourlyRate = hall[dayType];
+      let baseRent = hourlyRate * hours;
+      let discount = 0;
+
+      // Скидка 10% при бронировании от 4 часов
+      if (hours >= 4) {
+        discount = Math.round(baseRent * 0.10);
+      }
+
+      let rentAfterDiscount = baseRent - discount;
+      let lines = [];
+
+      lines.push(
+        `<div class="breakdown-row"><span>${hall.name} (${hours} ч. × ${formatRub(hourlyRate)})</span><span>${formatRub(baseRent)}</span></div>`
+      );
+
+      if (discount > 0) {
+        lines.push(
+          `<div class="breakdown-row discount-text"><span>Скидка 10% за бронирование от 4 часов</span><span>−${formatRub(discount)}</span></div>`
+        );
+      }
+
+      let total = rentAfterDiscount;
+
+      // Доплата после 23:00
+      if (document.getElementById('nightCheck').checked) {
+        total += 1500;
+        lines.push(
+          `<div class="breakdown-row surcharge-text"><span>Доплата за аренду после 23:00</span><span>+1 500 ₽</span></div>`
+        );
+      }
+
+      // Доплата за животных
+      if (document.getElementById('petsCheck').checked) {
+        total += 500;
+        lines.push(
+          `<div class="breakdown-row surcharge-text"><span>Доплата за съемку с животными</span><span>+500 ₽</span></div>`
+        );
+      }
+
+      // Гримерное место
+      if (document.getElementById('makeupCheck').checked) {
+        let mHours = Math.max(1, parseInt(document.getElementById('makeupHours').value, 10) || 1);
+        let mCost = mHours * 300;
+        total += mCost;
+        lines.push(
+          `<div class="breakdown-row"><span>Доп. гримерное место (${mHours} ч. × 300 ₽)</span><span>+${formatRub(mCost)}</span></div>`
+        );
+      }
+
+      // Покраска циклорамы
+      if (document.getElementById('paintCheck').checked) {
+        total += 1500;
+        lines.push(
+          `<div class="breakdown-row"><span>Покраска циклорамы</span><span>+1 500 ₽</span></div>`
+        );
+      }
+
+      // Постоянный свет
+      if (document.getElementById('lightCheck').checked) {
+        let lHours = Math.max(1, parseInt(document.getElementById('lightHours').value, 10) || 1);
+        let lCost = lHours * 500;
+        total += lCost;
+        lines.push(
+          `<div class="breakdown-row"><span>Дополнительный постоянный свет (${lHours} ч. × 500 ₽)</span><span>+${formatRub(lCost)}</span></div>`
+        );
+      }
+
+      // Дым-машина
+      if (document.getElementById('smokeCheck').checked) {
+        total += 700;
+        lines.push(
+          `<div class="breakdown-row"><span>Дым-машина / генератор тумана</span><span>+700 ₽</span></div>`
+        );
+      }
+
+      // Штатный фотограф
+      if (document.getElementById('photographerCheck').checked) {
+        let pHours = Math.max(1, parseInt(document.getElementById('photographerHours').value, 10) || 1);
+        let pCost = pHours * 4500;
+        total += pCost;
+        lines.push(
+          `<div class="breakdown-row"><span>Услуги штатного фотографа (${pHours} ч. × 4 500 ₽)</span><span>+${formatRub(pCost)}</span></div>`
+        );
+      }
+
+      // Отпариватель и рейл
+      if (document.getElementById('steamerCheck').checked) {
+        lines.push(
+          `<div class="breakdown-row"><span>Отпариватель и рейл для одежды</span><span>0 ₽ (бесплатно)</span></div>`
+        );
+      }
+
+      document.getElementById('totalPrice').textContent = formatRub(total);
+      document.getElementById('breakdown').innerHTML = lines.join('');
+    }
+
+    calculate();
+  </script>
+
+</body>
+</html>
+
